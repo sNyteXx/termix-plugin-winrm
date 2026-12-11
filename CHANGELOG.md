@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+### Added
+
+- A session host overview reads Parallels RAS agent and watchdog state, active and inactive sessions, and the FSLogix file version from WinRM hosts tagged `role:rdsh`.
+
+### Changed
+
+- Runs on Termix 26.12.0 and Plugin API 2. The sandbox uses the network sockets capability for WinRM transport and host read access for the overview.
+
 ## 0.2.0
 
 ### Added

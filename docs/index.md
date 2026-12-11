@@ -93,3 +93,7 @@ many idle minutes a session closes.
 | certificate was not accepted                   | The name in the certificate matches the address; the CA certificate or the fingerprint |
 | The jump host could not reach                  | The jump host can reach the server's WinRM port                                        |
 | The remote PowerShell session no longer exists | The server restarted WinRM or closed the shell after its own idle timeout              |
+
+## RAS / WTS session hosts
+
+Enable WinRM and tag each Remote Desktop Session Host `role:rdsh`. Open **RAS / WTS session hosts** in Termix. Opening or refreshing the view reads agent status, session counters and the FSLogix file version using your saved host access and the `winrm.run` permission. A dash means the counter, service or file was unavailable.

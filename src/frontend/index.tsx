@@ -1,7 +1,8 @@
 import "@xterm/xterm/css/xterm.css";
 import type { Ref } from "react";
-import { SquareTerminal } from "lucide-react";
+import { Monitor, SquareTerminal } from "lucide-react";
 import type { TabProps, TermixApp } from "@termix-ssh/plugin-sdk/frontend";
+import { SessionHosts } from "./SessionHosts";
 import { WinrmHostEditorSection } from "./HostEditorSection";
 import { WinrmTerminal, type WinrmTerminalHandle } from "./WinrmTerminal";
 import {
@@ -32,6 +33,29 @@ export function activate(app: TermixApp): void {
   setApp(app);
   app.onDispose(() => setApp(null));
 
+  const overview = "winrm-session-hosts";
+  app.registerTab(overview, () => <SessionHosts app={app} />, {
+    icon: Monitor,
+    titleKey: "overview.title",
+    singleton: true,
+    hostless: true,
+  });
+  app.registerRailItem({
+    id: overview,
+    icon: Monitor,
+    titleKey: "overview.title",
+    kind: "tab",
+    permission: "run",
+    promotable: true,
+  });
+  app.registerPaletteEntry({
+    id: overview,
+    titleKey: "overview.title",
+    icon: Monitor,
+    scope: "global",
+    keywords: ["RAS", "WTS", "RDS", "FSLogix"],
+    run: (shell) => shell.openSingletonTab(overview),
+  });
   app.registerHostProtocol({
     id: PROTOCOL_ID,
     settingKey: "enableWinrm",

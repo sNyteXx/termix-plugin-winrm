@@ -100,5 +100,20 @@
         "label": "Connect timeout"
       }
     }
+  },
+  "overview": {
+    "title": "RAS / WTS session hosts",
+    "refresh": "Refresh",
+    "loading": "Reading session hosts…",
+    "empty": "Add the role:rdsh tag to a host with WinRM enabled.",
+    "denied": "You need the WinRM run permission to read these hosts.",
+    "error": "Could not load the host list.",
+    "failed": "Host query failed",
+    "host": "Host",
+    "agent": "RAS agent",
+    "watchdog": "Watchdog",
+    "active": "Active sessions",
+    "inactive": "Inactive sessions",
+    "fslogix": "FSLogix version"
   }
 }

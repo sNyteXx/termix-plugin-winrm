@@ -8,14 +8,9 @@ order: 3
 This page is the technical report behind the plugin: what Termix offers, which WinRM options exist for
 Node.js, what was chosen and why, and what is knowingly left out.
 
-## 1. Termix as found (October 2026)
+## Termix runtime
 
-- Termix 26.10.6 is current; the target instance runs **26.10.2** with plugin SDK **1.0.11 / Plugin API 1.3**.
-  The plugin declares `"termix": ">=26.10.2", "api": "^1.3"` and is type checked against both SDK 1.0.11
-  and 1.0.22, and its manifest passes both validators.
-- Everything in Termix, the SSH terminal included, is a plugin. A plugin has a backend (`activate(ctx)` in
-  the Termix server process) and a frontend (`activate(app)` in the browser).
-- What a connection protocol gets from the SDK, all present in API 1.3:
+Version 0.3.0 runs as a sandboxed plugin process on Termix 26.12.0, using SDK 2.9.0 and Plugin API 2.9. The frontend runs in a plugin frame. WinRM opens TCP sockets for its encrypted transport. The host overview reads the signed-in user's visible hosts and calls the existing WinRM route for tagged session hosts.
 
 | SDK piece                                | Used for                                                                                     |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------- |

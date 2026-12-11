@@ -100,5 +100,20 @@
         "label": "Verbindungs-Timeout"
       }
     }
+  },
+  "overview": {
+    "title": "RAS-/WTS-Übersicht",
+    "refresh": "Aktualisieren",
+    "loading": "Sitzungshosts werden abgefragt …",
+    "empty": "Einen Host mit aktiviertem WinRM mit role:rdsh kennzeichnen.",
+    "denied": "Für diese Ansicht ist die WinRM-Ausführungsberechtigung erforderlich.",
+    "error": "Die Hostliste konnte nicht geladen werden.",
+    "failed": "Hostabfrage fehlgeschlagen",
+    "host": "Host",
+    "agent": "RAS-Agent",
+    "watchdog": "Watchdog",
+    "active": "Aktive Sitzungen",
+    "inactive": "Inaktive Sitzungen",
+    "fslogix": "FSLogix-Version"
   }
 }

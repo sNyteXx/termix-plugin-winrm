@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Termix-SSH/Termix/main/scripts/authz/authz.schema.json",
+  "seed": [],
+  "routes": {
+    "POST /plugin-api/winrm/run": {
+      "access": "user",
+      "permission": "winrm.run",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "body": {
+        "hostId": "{{host}}",
+        "script": "hostname"
+      },
+      "allowed": "any",
+      "note": "The test host has no configured WinRM service."
+    },
+    "WS /plugin-ws/winrm/terminal": {
+      "access": "user",
+      "permission": "winrm.sessions",
+      "resource": {
+        "kind": "host",
+        "min": "connect"
+      },
+      "send": [
+        {
+          "type": "open",
+          "hostId": "{{host}}"
+        }
+      ],
+      "refuseReply": "Host not found|permission|expired",
+      "allowed": "any",
+      "note": "The fixture host has no WinRM endpoint or saved protocol login."
+    }
+  }
+}

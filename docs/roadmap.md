@@ -11,7 +11,7 @@ Ordered by value and risk. Nothing here is implemented yet.
 
 1. **Finish the live tests** (the first one passed on Windows 11, see the architecture page): Windows
    Server with a domain account, HTTPS with a real listener and CA, a WinRM restart during a session.
-2. Install the `.tmxplug` on a Termix test instance of the same version as production (26.10.2) and
+2. Install the `.tmxplug` on a Termix test instance of the same version as production and
    check the host editor, Quick Connect, split view and theme.
 
 ## Next features

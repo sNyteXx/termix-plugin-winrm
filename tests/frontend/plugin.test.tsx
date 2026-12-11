@@ -17,10 +17,16 @@ describe("frontend registration", () => {
   it("registers the tab and survives disable then enable", async () => {
     const manifest = manifestJson as unknown as PluginManifest;
     const first = await renderWithApp(plugin, { manifest, locales });
-    expect(first.registered.tabs()).toEqual(["winrm"]);
+    expect(first.registered.tabs().sort()).toEqual([
+      "winrm",
+      "winrm-session-hosts",
+    ]);
     await first.deactivate();
     const second = await renderWithApp(plugin, { manifest, locales });
-    expect(second.registered.tabs()).toEqual(["winrm"]);
+    expect(second.registered.tabs().sort()).toEqual([
+      "winrm",
+      "winrm-session-hosts",
+    ]);
     await second.deactivate();
   });
 });

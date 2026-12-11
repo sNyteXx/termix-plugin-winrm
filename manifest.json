@@ -1,7 +1,7 @@
 {
   "id": "winrm",
   "name": "WinRM PowerShell",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "PowerShell sessions on Windows servers over WinRM, in a Termix terminal tab.",
   "author": {
     "name": "sNyteXx",
@@ -24,15 +24,17 @@
   ],
   "env": [],
   "engine": {
-    "termix": ">=26.10.2",
-    "api": "^1.3"
+    "termix": ">=26.12.0",
+    "api": "^2.9"
   },
   "capabilities": [
     "credentials:read",
     "credentials:use",
     "ssh:connect",
     "network:serve",
-    "ui:surface"
+    "ui:surface",
+    "network:sockets",
+    "hosts:read"
   ],
   "provides": [
     {
@@ -48,6 +50,12 @@
         "titleKey": "tab.title",
         "icon": "SquareTerminal",
         "openFrom": ["host-context-menu", "palette"]
+      },
+      {
+        "id": "winrm-session-hosts",
+        "titleKey": "overview.title",
+        "icon": "Monitor",
+        "openFrom": ["rail", "palette"]
       }
     ],
     "protocols": [

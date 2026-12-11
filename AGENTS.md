@@ -63,7 +63,7 @@ Keep this section current when the plugin changes.
 - Bitten before: the NTLM context belongs to one TCP connection, so `http.ts` never reconnects by
   itself; a Python socket cannot hold attributes (test oracle); WinRM's Receive timeout fault
   2150858793 is normal and means "poll again".
-- Target: Termix >= 26.10.2 (SDK 1.0.11, API 1.3). Do not use SDK APIs newer than API 1.3.
+- Target: Termix >= 26.12.0, SDK 2.9.0 and plugin API ^2.9. The host overview uses the existing permission-checked WinRM run route.
 - `tsconfig.json` turns `strict` on; the SDK preset has it off. Keep it on.
 - Route handlers must never throw for a remote problem: Termix turns a plugin off after five thrown
   errors a minute. Send a status (502 for an unreachable host) instead.
