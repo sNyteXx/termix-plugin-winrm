@@ -38,21 +38,33 @@ interface Row {
   failed?: boolean;
 }
 
-export function SessionHosts({ app }: { app: TermixApp }) {
+export function SessionHosts({
+  app,
+  isVisible,
+}: {
+  app: TermixApp;
+  isVisible: boolean;
+}) {
   const { t } = useTranslation();
   const allowed = usePermission("run");
-  const [generation, refresh] = useState(0);
+  const [generation, refresh] = useState(isVisible ? 1 : 0);
   const [rows, setRows] = useState<Row[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   useEffect(() => {
-    if (!allowed) return;
+    if (isVisible && !generation) refresh(1);
+  }, [isVisible, generation]);
+  useEffect(() => {
+    if (!allowed || !generation) return;
     let cancelled = false;
     async function read() {
       setState("loading");
       setRows([]);
       try {
         const hosts = (await app.listHosts()).filter(
-          (host) => host.tags?.includes("role:rdsh") && winrmEnabled(host),
+          (host) =>
+            host.tags?.includes("role:rdsh") &&
+            !host.tags.includes("lifecycle:retired") &&
+            winrmEnabled(host),
         );
         const result: Row[] = [];
         for (const host of hosts) {
@@ -79,10 +91,7 @@ export function SessionHosts({ app }: { app: TermixApp }) {
           }
           if (!cancelled) setRows([...result]);
         }
-        if (!cancelled) {
-          setRows(result);
-          setState("ready");
-        }
+        if (!cancelled) setState("ready");
       } catch {
         if (!cancelled) setState("error");
       }

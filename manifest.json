@@ -1,7 +1,7 @@
 {
   "id": "winrm",
   "name": "WinRM PowerShell",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "PowerShell sessions on Windows servers over WinRM, in a Termix terminal tab.",
   "author": {
     "name": "sNyteXx",

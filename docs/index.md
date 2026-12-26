@@ -83,6 +83,8 @@ MCP servers and automations. That needs the permission **Run WinRM scripts**. Se
 Under the plugin's settings: how many sessions one user and the whole server may have open, and after how
 many idle minutes a session closes.
 
+After restoring a layout, the terminal connects when you first bring its tab into view. Switching tabs keeps the session open until you disconnect or the idle timeout expires.
+
 ## Troubleshooting
 
 | Message                                        | What to check                                                                          |
@@ -96,4 +98,4 @@ many idle minutes a session closes.
 
 ## RAS / WTS session hosts
 
-Enable WinRM and tag each Remote Desktop Session Host `role:rdsh`. Open **RAS / WTS session hosts** in Termix. Opening or refreshing the view reads agent status, session counters and the FSLogix file version using your saved host access and the `winrm.run` permission. A dash means the counter, service or file was unavailable.
+Enable WinRM and tag each Remote Desktop Session Host `role:rdsh`. **RAS / WTS session hosts** reads agent status, session counters and the FSLogix file version when you first view the tab or click **Refresh**. It uses your saved host access and the `winrm.run` permission. Hosts tagged `lifecycle:retired` are skipped. A dash means the counter, service or file was unavailable.

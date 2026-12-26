@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderWithApp } from "@termix-ssh/plugin-sdk/testing";
 import type { PluginManifest } from "@termix-ssh/plugin-sdk/manifest";
 import manifestJson from "../../manifest.json";
@@ -13,10 +13,19 @@ import {
   winrmEnabled,
 } from "../../src/frontend/host-form.js";
 
+const loadXterm = vi.hoisted(() => vi.fn());
+vi.mock("@xterm/xterm", () => {
+  loadXterm();
+  return { Terminal: class {} };
+});
+
 describe("frontend registration", () => {
   it("registers the tab and survives disable then enable", async () => {
     const manifest = manifestJson as unknown as PluginManifest;
     const first = await renderWithApp(plugin, { manifest, locales });
+    first.renderTab("winrm", { isVisible: false });
+    await Promise.resolve();
+    expect(loadXterm).not.toHaveBeenCalled();
     expect(first.registered.tabs().sort()).toEqual([
       "winrm",
       "winrm-session-hosts",

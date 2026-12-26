@@ -219,6 +219,7 @@ export function handleTerminalSocket(
   ) => {
     if (closed) return;
     closed = true;
+    clearTimeout(openTimer);
     if (idleTimer) clearTimeout(idleTimer);
     if (keepaliveTimer) clearInterval(keepaliveTimer);
     if (error)
@@ -247,7 +248,9 @@ export function handleTerminalSocket(
   const managed = { id, userId, close: (reason: string) => shutdown(reason) };
 
   const touch = () => {
+    if (closed) return;
     if (idleTimer) clearTimeout(idleTimer);
+    keepaliveTimer?.refresh();
     idleTimer = setTimeout(() => {
       send({
         type: "output",
@@ -276,7 +279,9 @@ export function handleTerminalSocket(
         throw new ConfigError(
           "You do not have permission to open WinRM sessions.",
         );
+      if (closed) return;
       const limits = await deps.limits();
+      if (closed) return;
       idleMs = limits.idleMs;
       if (message.hostId !== undefined) {
         if (!isDataUnlocked())
@@ -293,6 +298,7 @@ export function handleTerminalSocket(
       } else {
         throw new ConfigError("Nothing to connect to.");
       }
+      if (closed) return;
       release = deps.manager.admit(managed, limits);
       send({ type: "status", state: "connecting" });
       const connected = await deps.connect(target);
@@ -352,6 +358,7 @@ export function handleTerminalSocket(
         const incomplete = await backend
           .isIncomplete(message.text)
           .finally(() => (checking = false));
+        if (closed) return;
         if (incomplete) {
           send({ type: "incomplete" });
           return;
@@ -361,13 +368,14 @@ export function handleTerminalSocket(
       let buffer = "";
       let flushTimer: NodeJS.Timeout | null = null;
       const flush = () => {
+        if (flushTimer) clearTimeout(flushTimer);
         flushTimer = null;
-        if (!buffer) return;
+        if (!buffer || closed) return;
         send({ type: "output", data: buffer });
         buffer = "";
       };
       const handle = backend.run(message.text, cols, (chunk) => {
-        if (dropped) return;
+        if (dropped || closed) return;
         if (socket.bufferedAmount > MAX_BUFFERED_BYTES) {
           // The browser cannot keep up; stop rather than buffer without bound.
           dropped = true;
@@ -381,9 +389,9 @@ export function handleTerminalSocket(
       running = handle;
       await handle.done.finally(() => {
         running = null;
-        if (flushTimer) clearTimeout(flushTimer);
         flush();
       });
+      if (closed) return;
       if (dropped)
         send({
           type: "output",
@@ -441,9 +449,6 @@ export function handleTerminalSocket(
       }
     });
   });
-  socket.on("close", () => {
-    clearTimeout(openTimer);
-    void shutdown("tab closed");
-  });
+  socket.on("close", () => void shutdown("tab closed"));
   socket.on("error", () => void shutdown("socket error"));
 }

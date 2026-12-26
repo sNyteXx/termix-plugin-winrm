@@ -1,10 +1,10 @@
 import "@xterm/xterm/css/xterm.css";
-import type { Ref } from "react";
+import { lazy, type Ref, useEffect, useState } from "react";
 import { Monitor, SquareTerminal } from "lucide-react";
 import type { TabProps, TermixApp } from "@termix-ssh/plugin-sdk/frontend";
 import { SessionHosts } from "./SessionHosts";
 import { WinrmHostEditorSection } from "./HostEditorSection";
-import { WinrmTerminal, type WinrmTerminalHandle } from "./WinrmTerminal";
+import type { WinrmTerminalHandle } from "./WinrmTerminal";
 import {
   PROTOCOL_ID,
   isQuickConnectHost,
@@ -13,7 +13,16 @@ import {
   winrmEnabled,
 } from "./host-form";
 
+const WinrmTerminal = lazy(async () => ({
+  default: (await import("./WinrmTerminal")).WinrmTerminal,
+}));
+
 function WinrmTab({ host, label, isVisible, inSplit, handleRef }: TabProps) {
+  const [opened, setOpened] = useState(isVisible);
+  useEffect(() => {
+    if (isVisible) setOpened(true);
+  }, [isVisible]);
+  if (!opened) return null;
   const quick =
     host && isQuickConnectHost(host) ? quickConnectRequest(host) : null;
   const hostId = host && !quick ? Number(host.id) : undefined;
@@ -34,12 +43,16 @@ export function activate(app: TermixApp): void {
   app.onDispose(() => setApp(null));
 
   const overview = "winrm-session-hosts";
-  app.registerTab(overview, () => <SessionHosts app={app} />, {
-    icon: Monitor,
-    titleKey: "overview.title",
-    singleton: true,
-    hostless: true,
-  });
+  app.registerTab(
+    overview,
+    ({ isVisible }) => <SessionHosts app={app} isVisible={isVisible} />,
+    {
+      icon: Monitor,
+      titleKey: "overview.title",
+      singleton: true,
+      hostless: true,
+    },
+  );
   app.registerRailItem({
     id: overview,
     icon: Monitor,

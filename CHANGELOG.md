@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1
+
+### Fixed
+
+- Closing a tab during connection setup or command completion releases session slots and timers.
+
+### Changed
+
+- Restored terminals and the session host overview wait until first shown. The overview skips retired hosts, and the terminal library initializes only in terminal views.
+- A command postpones the next keepalive until the connection has been quiet for a full interval.
+
 ## 0.3.0
 
 ### Added

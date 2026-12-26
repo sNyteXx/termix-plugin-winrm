@@ -225,6 +225,39 @@ describe("terminal socket", () => {
     expect(manager.size).toBe(2);
   });
 
+  it("never reserves a slot or connects if the tab closes during host lookup", async () => {
+    const connect = vi.fn();
+    const { socket, manager } = setup({
+      resolveSaved: async (id) => {
+        socket.emit("close");
+        return savedTarget(id);
+      },
+      connect,
+    });
+    socket.client({ type: "open", hostId: 7, cols: 120 });
+    await tick();
+    expect(manager.size).toBe(0);
+    expect(connect).not.toHaveBeenCalled();
+  });
+
+  it("leaves no timer behind when a command ends during shutdown", async () => {
+    vi.useFakeTimers();
+    try {
+      const { socket, manager, disposed } = setup();
+      socket.client({ type: "open", hostId: 7, cols: 120 });
+      await vi.advanceTimersByTimeAsync(10);
+      socket.client({ type: "submit", text: "Start-Sleep 600" });
+      await vi.advanceTimersByTimeAsync(10);
+      socket.emit("close");
+      await vi.advanceTimersByTimeAsync(30);
+      expect(disposed).toHaveBeenCalledOnce();
+      expect(manager.size).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("cleans up when the tab closes", async () => {
     const { socket, fake, manager, disposed } = setup();
     socket.client({ type: "open", hostId: 7, cols: 120 });
@@ -258,6 +291,25 @@ describe("terminal socket", () => {
         .join(""),
     ).toContain("idle");
     expect(fake.deleted).toBe(true);
+  });
+
+  it("waits a full keepalive interval after the last command", async () => {
+    vi.useFakeTimers();
+    const ping = vi.spyOn(PowerShellSession.prototype, "ping");
+    try {
+      const { socket } = setup({ keepaliveMs: 1000 });
+      socket.client({ type: "open", hostId: 7, cols: 120 });
+      await vi.advanceTimersByTimeAsync(800);
+      socket.client({ type: "submit", text: "Get-Date" });
+      await vi.advanceTimersByTimeAsync(500);
+      expect(ping).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(600);
+      expect(ping).toHaveBeenCalledOnce();
+      socket.emit("close");
+    } finally {
+      ping.mockRestore();
+      vi.useRealTimers();
+    }
   });
 
   it("detects a lost session through the keepalive", async () => {

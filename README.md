@@ -40,4 +40,4 @@ Apache-2.0. See [NOTICE](NOTICE) for third-party notices.
 
 ## RAS / WTS session hosts
 
-Enable WinRM and tag each Remote Desktop Session Host `role:rdsh`. Open **RAS / WTS session hosts** in Termix. Opening or refreshing the view reads agent status, session counters and the FSLogix file version using your saved host access and the `winrm.run` permission. A dash means the counter, service or file was unavailable.
+Enable WinRM and tag each Remote Desktop Session Host `role:rdsh`. **RAS / WTS session hosts** reads agent status, session counters and the FSLogix file version when you first view the tab or click **Refresh**. It uses your saved host access and the `winrm.run` permission. Hosts tagged `lifecycle:retired` are skipped. A dash means the counter, service or file was unavailable.
